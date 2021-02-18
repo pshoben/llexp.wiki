@@ -2,7 +2,10 @@
 
 ## Test 1 Baseline : MRMW queue implemented using simple std::queue and std::mutex
 
-### TL;DR baseline achieves its lowest queue latency of : 0.7us average (1.3us/1.9us/2.6us) at (+1st/+2nd/+3rd sigmas*), this was acheived at 128-bit message rate of 250 msg/sec (= throughput 0.03 Mbit/sec)
+### TL;DR baseline achieves its lowest queue latency of :
+
+ 0.7us average (1.3us/1.9us/2.6us) at (+1st/+2nd/+3rd sigmas*), 
+ this was acheived at 128-bit message rate of 250 msg/sec (= throughput 0.03 Mbit/sec)
 
 * min latency achieved with 2 threads, at 128-bit message rate of 250 msg/sec (= throughput 0.03 Mbit/sec)
 * at rate of 1000K msg/sec (=throughput 122 Mbit/sec) this produced queue latency of : 1us average (22us/52us/77us) at (+1st/+2nd/+3rd sigmas*)
