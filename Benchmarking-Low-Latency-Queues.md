@@ -1,31 +1,77 @@
 # Benchmarking Low Latency Queues 
 
-* What is the optimal way to pass data between threads with lowest possible latency ?
+* What is the fastest way to pass data between threads with lowest possible latency ?
 * When is a spinlock faster than lockfree queue ?
 * How fast is a simple std::queue synchronised using std::mutex implementation ?
 * Can max throughput be increased while achieving target latency by adding more readers and writers?
 
-This benchmark tests the performance of a series of implementations of MRMW (multiple reader multiple writer) and SRSW (single reader single writer) queue implementations, to see how they perform under different workloads, possibly to identify the optimal implementation for a particular requirement.
+### TL;DR Results : 
+1. boost::lockfree::queue beats both std::queue and boost::circular_buffer synchronised by either std::mutex or pthread_spinlock by a large degree at 99.9th percentile
+2. boost::lockfree queue achieves smallest queue latency approaching 0.5us (median) and 0.75us (at 99.9th percentile)
+3. boost::lockfree queue achieves smallest queue latency at input message rate between 1,000-100,0000 messages/sec
 
-Benchmark A (Min Latency) - measures the queue latency when passing messages between cores using a single shared queue for all.
+[Raw Results](LINK)
+
+
+### Q. What is the fastest way to pass data between threads with lowest possible latency ?
+
+A. On the target architecture - Centos8/[Cascade Lake 2](https://en.wikichip.org/wiki/intel/xeon_silver/4210r) - use boost::lockfree::queue shared between reader and writer threads that are pinned to individual CPUs, and CPUs isolated from scheduler and kernel interrupts. Test runs achieved queue latency approaching 0.5us (median) and 0.75us (at 99.9th percentile) at input message rate between 1,000-100,0000 messages/sec.
  
-Readers and Writers are pinned to cores, and the cores are isolated to prevent the threads under load from being context switched out (to as great an extent as is possible [https://rigtorp.se/low-latency-guide/]) Hyperthreading (aka Logical Processor) is disabled.
+### Q. When is a spinlock faster than std::mutex ?
 
-Queue Latency is defined as (read-time - write-time) using a shared clock synced between cores.
+A. It depends on which type of queue is being locked, and whether the reader thread drains the queue each time it holds the lock:
+
+1. In this benchmark, with this workload, spinlock is slower than mutex at all percentiles when synchronising a std::queue.
+2. Spinlock is twice as fast as mutex at the median when synchronising a boost::circular_queue (without draining), but the difference between the two types of lock disappears towards 99.9th percentile.
+3. Spinlock is twice as fast as mutex at all percentiles up to 99.9th when synchronising a boost::circular_queue (with draining).
+
+### Q. When is a spinlock faster than lockfree queue ?
+A. Never in this benchmark. Lockfree queue is always faster at the median, an significantly ( x4 times ) at the 99.9th percentile.
+
+### Q. How fast is a simple std::queue synchronised using std::mutex implementation ?
+
+Test runs achieved queue latency on std::queue synced by std::mutex approaching 1.1us (median) and 9.3us (at 99.9th percentile) at input message rate between 1,000-100,0000 messages/sec.
+ 
+
+### A. Can max throughput be increased while achieving target latency by adding more readers and writers?
+a. Not tested in this benchmark.
 
 
 
-## Test 1 Baseline : MRMW queue implemented using simple std::queue and std::mutex
 
-### TL;DR baseline achieves its lowest queue latency of :
+## Benchmark 1.1.1 Description : Measure Queue Latency with steady input ; 2 readers x 2 writers ; message length 32 bytes
 
- 0.7us average (1.3us/1.9us/2.6us) at (+1st/+2nd/+3rd sigmas*), 
- this was acheived at 128-bit message rate of 250 msg/sec (= throughput 0.03 Mbit/sec)
+* Measures the queue latency when passing messages between threads/cores using a single shared queue for all.
+* Queue Latency is defined as (read-time - write-time) using a shared clock synced between cores.
 
-* min latency achieved with 2 threads, at 128-bit message rate of 250 msg/sec (= throughput 0.03 Mbit/sec)
-* at rate of 1000K msg/sec (=throughput 122 Mbit/sec) this produced queue latency of : 1us average (22us/52us/77us) at (+1st/+2nd/+3rd sigmas*)
-* adding additional threads (1 thread per core) produced noticable degradation of minimum latency stats across a range of message rates.
+* Steady state input, (not bursty or randomized) Incidental variation is smoothed at the input side to produce an average target input rate.
 
-[Raw Results](https://github.com/pshoben/llexp/blob/main/benchmark_v2_results_date_210218_Feb021613682643_std_queue_isolcpus.md)
+* Reader and Writer threads are pinned to cores, and the cores are isolated to prevent the threads under load from being context switched out to as great an extent as is possible [https://rigtorp.se/low-latency-guide/]) Hyperthreading (aka Logical Processor) is disabled.
 
-[*68–95–99.7 rule]( https://en.wikipedia.org/wiki/68%E2%80%9395%E2%80%9399.7_rule)
+## Variables: 
+
+### Variable A. Compare 10 algorithms:
+
+1. *mutex* :: std::queue, synchronised via std::mutex. Read thread does not drain the queue. (Mutex is unlocked after each message)
+2. *mut+drain* :: std::queue, synchronised via std::mutex. Read thread drains the queue before releasing the mutex.
+3. *mutex  cb* :: boost::circular_buffer, synchronised via std::mutex. Read thread does not drain the queue. (Mutex is unlocked after each message)
+4. *mut+dr cb* :: boost::circular_buffer, synchronised via std::mutex. Read thread drains the queue before releasing the mutex.
+
+5. *spinlock* :: std::queue, synchronised via pthread_spinlock. Read thread does not drain the queue. (Spinlock is unlocked after each message)
+6. *spindrain* :: std::queue, synchronised via pthread_spinlock. Read thread drains the queue before releasing the spinlock.
+7. *spin cb* :: boost::circular_buffer, synchronised via pthread_spinlock. Read thread does not drain the queue. (Spinlock is unlocked after each message)
+8. *spindr cb* :: boost::circular_buffer, synchronised via pthread_spinlock. Read thread drains the queue before releasing the spinlock.
+
+9. *lockfree* :: boost::lockfree::queue. Read thread does not drain the queue. (no inner loop)
+10. *lockfr-dr* :: boost::lockfree::queue. Read thread drains the queue before taking the read timestamp for the batch.
+
+### Variable B : Input Throughput in messages/sec. 
+
+6 runs are performed at message rates of : 10, 100, 1000, 10-000, 100-000, 1-000-000 msg/sec.
+
+
+
+
+
+
+
