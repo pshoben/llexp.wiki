@@ -10,12 +10,12 @@
 2. boost::lockfree queue achieves smallest queue latency approaching 0.5us (median) and 0.75us (at 99.9th percentile)
 3. boost::lockfree queue achieves smallest queue latency at input message rate between 1,000-100,0000 messages/sec
 
-[Raw Results](LINK)
+[Raw Results](../results/benchmark1_compare_210302.md)
 
 
 ### Q. What is the fastest way to pass data between threads with lowest possible latency ?
 
-A. On the target architecture - Centos8/[Cascade Lake 2](https://en.wikichip.org/wiki/intel/xeon_silver/4210r) - use boost::lockfree::queue shared between reader and writer threads that are pinned to individual CPUs, and CPUs isolated from scheduler and kernel interrupts. Test runs achieved queue latency approaching 0.5us (median) and 0.75us (at 99.9th percentile) at input message rate between 1,000-100,0000 messages/sec.
+A. On the [target architecture](../results/target_architecture.md)  - Centos8/[Cascade Lake](https://en.wikichip.org/wiki/intel/xeon_silver/4210r) - use boost::lockfree::queue shared between reader and writer threads that are pinned to individual CPUs, and CPUs isolated from scheduler and kernel interrupts. Test runs achieved queue latency approaching 0.5us (median) and 0.75us (at 99.9th percentile) at input message rate between 1,000-100,0000 messages/sec.
  
 ### Q. When is a spinlock faster than std::mutex ?
 
@@ -33,13 +33,14 @@ A. Never in this benchmark. Lockfree queue is always faster at the median, an si
 Test runs achieved queue latency on std::queue synced by std::mutex approaching 1.1us (median) and 9.3us (at 99.9th percentile) at input message rate between 1,000-100,0000 messages/sec.
  
 
-### A. Can max throughput be increased while achieving target latency by adding more readers and writers?
-a. Not tested in this benchmark.
+### Q. Can max throughput be increased while achieving target latency by adding more readers and writers?
+A. Not tested in this benchmark.
 
 
 
 
-## Benchmark 1.1.1 Description : Measure Queue Latency with steady input ; 2 readers x 2 writers ; message length 32 bytes
+# Benchmark Description
+## Measure Queue Latency with steady input ; 2 readers x 2 writers ; message length 32 bytes
 
 * Measures the queue latency when passing messages between threads/cores using a single shared queue for all.
 * Queue Latency is defined as (read-time - write-time) using a shared clock synced between cores.
@@ -67,7 +68,7 @@ a. Not tested in this benchmark.
 
 ### Variable B : Input Throughput in messages/sec. 
 
-6 runs are performed at message rates of : 10, 100, 1000, 10-000, 100-000, 1-000-000 msg/sec.
+6 runs are performed at message rates of : 10, 100, 1K, 10K, 100K, 1M msg/sec.
 
 
 
