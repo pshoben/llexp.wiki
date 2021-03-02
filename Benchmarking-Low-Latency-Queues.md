@@ -15,7 +15,7 @@
 
 ### Q. What is the fastest way to pass data between threads with lowest possible latency ?
 
-A. On the [target architecture](../results/target_architecture.md)  - Centos8/[Cascade Lake](https://en.wikichip.org/wiki/intel/xeon_silver/4210r) - use boost::lockfree::queue shared between reader and writer threads that are pinned to individual CPUs, and CPUs isolated from scheduler and kernel interrupts. Test runs achieved queue latency approaching 0.5us (median) and 0.75us (at 99.9th percentile) at input message rate between 1,000-100,0000 messages/sec.
+A. On the [target architecture](../results/target_architecture.md)  - Centos8/[Cascade Lake](https://en.wikichip.org/wiki/intel/xeon_silver/4210r) - use **boost::lockfree::queue** shared between reader and writer threads that are pinned to individual CPUs, and CPUs isolated from scheduler and kernel interrupts. Test runs achieved queue latency approaching 0.5us (median) and 0.75us (at 99.9th percentile) at input message rate between 1,000-100,0000 messages/sec.
  
 ### Q. When is a spinlock faster than std::mutex ?
 
