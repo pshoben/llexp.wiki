@@ -72,7 +72,7 @@ A. Not tested in this benchmark.
 
 * Steady state input, (not bursty or randomized) Incidental variation is smoothed at the input side to produce an average target input rate.
 
-* Reader and Writer threads are pinned to cores, and the cores are isolated to prevent the threads under load from being context switched out to as great an extent as is possible [https://rigtorp.se/low-latency-guide/]) Hyperthreading (aka Logical Processor) is disabled.
+* Reader and Writer threads are pinned to cores, and the cores are isolated to prevent the threads under load from being context switched out to as great an extent as is possible [see: Eric Rigtorp](https://rigtorp.se/low-latency-guide/) Hyperthreading (aka Logical Processor) is disabled.
 
 ## Variables: 
 
