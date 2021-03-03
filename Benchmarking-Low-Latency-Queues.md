@@ -10,6 +10,15 @@
 2. boost::lockfree queue achieves smallest queue latency approaching 0.5us (median) and 0.75us (at 99.9th percentile)
 3. boost::lockfree queue achieves smallest queue latency at input message rate between 1,000-100,0000 messages/sec
 
+<table align=center>
+  <tr>
+    <td >Queue Latency by Algorithm (ns)</td>
+  </tr>
+  <tr>
+    <td><img src="https://github.com/pshoben/llexp/blob/main/results/benchmark1_compare_210302.png"  alt="queue latency microbenchmark"></td>
+   </tr> 
+</table>
+
 [Raw Results](https://github.com/pshoben/llexp/blob/main/results/benchmark1_compare_210302.md)
 
 
