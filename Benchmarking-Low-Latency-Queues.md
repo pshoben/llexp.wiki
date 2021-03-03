@@ -12,10 +12,26 @@
 
 <table align=center>
   <tr>
-    <td >Queue Latency by Algorithm (ns) at input rate : 1000 msg/sec </td>
+    <td >Input rate : 1K msg/sec </td>
+  </tr>
+
+  <tr>
+    <td><img src="https://github.com/pshoben/llexp/blob/main/results/benchmark1_compare_210302_1000.png"  alt="queue latency microbenchmark 1K msg/sec"> 
+  </td>
+  </tr>
+
+  <tr>
+    <td >Input rate : 10K msg/sec </td>
   </tr>
   <tr>
-    <td><img src="https://github.com/pshoben/llexp/blob/main/results/benchmark1_compare_210302.png"  alt="queue latency microbenchmark"></td>
+    <td><img src="https://github.com/pshoben/llexp/blob/main/results/benchmark1_compare_210302_10000.png"  alt="queue latency microbenchmark 10K msg/sec"></td>
+  </tr>
+
+  <tr>
+    <td >Input rate : 100K msg/sec </td>
+  </tr>
+  <tr>
+    <td><img src="https://github.com/pshoben/llexp/blob/main/results/benchmark1_compare_210302_100000.png"  alt="queue latency microbenchmark 100K msg/sec"></td>
    </tr> 
 </table>
 
