@@ -12,7 +12,7 @@
 
 <table align=center>
   <tr>
-    <td >Queue Latency by Algorithm (ns)</td>
+    <td >Queue Latency by Algorithm (ns) at input rate : 1000 msg/sec </td>
   </tr>
   <tr>
     <td><img src="https://github.com/pshoben/llexp/blob/main/results/benchmark1_compare_210302.png"  alt="queue latency microbenchmark"></td>
