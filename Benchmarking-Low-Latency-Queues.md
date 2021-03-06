@@ -10,13 +10,16 @@
 2. boost::lockfree queue achieves smallest queue latency approaching 0.5us (median) and 0.75us (at 99.9th percentile)
 3. boost::lockfree queue achieves smallest queue latency at input message rate between 1,000-100,0000 messages/sec
 
+
+
+
 <table align=center>
   <tr>
     <td >Input rate : 1K msg/sec </td>
   </tr>
 
   <tr>
-    <td><img src="https://github.com/pshoben/llexp/blob/main/results/benchmark1_compare_210302_1000.png"  alt="queue latency microbenchmark 1K msg/sec"> 
+    <td><img src="https://github.com/pshoben/llexp/blob/main/results/benchmark1_compare_210302_bv_1000.png"  alt="queue latency microbenchmark 1K msg/sec"> 
   </td>
   </tr>
 
@@ -24,14 +27,14 @@
     <td >Input rate : 10K msg/sec </td>
   </tr>
   <tr>
-    <td><img src="https://github.com/pshoben/llexp/blob/main/results/benchmark1_compare_210302_10000.png"  alt="queue latency microbenchmark 10K msg/sec"></td>
+    <td><img src="https://github.com/pshoben/llexp/blob/main/results/benchmark1_compare_210302_bv_10000.png"  alt="queue latency microbenchmark 10K msg/sec"></td>
   </tr>
 
   <tr>
     <td >Input rate : 100K msg/sec </td>
   </tr>
   <tr>
-    <td><img src="https://github.com/pshoben/llexp/blob/main/results/benchmark1_compare_210302_100000.png"  alt="queue latency microbenchmark 100K msg/sec"></td>
+    <td><img src="https://github.com/pshoben/llexp/blob/main/results/benchmark1_compare_210302_bv_100000.png"  alt="queue latency microbenchmark 100K msg/sec"></td>
    </tr> 
 </table>
 
