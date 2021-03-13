@@ -1,4 +1,4 @@
-# llexp - some experiments in low latency
+# llexp - some experiments in low latency linux
 
 ## Examining rdtsc and rdtscp performance
 * What is the overhead of taking a timestamp?
