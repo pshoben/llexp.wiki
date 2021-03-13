@@ -1,25 +1,98 @@
 # Benchmarking System Clock 
 
 * What is the overhead of taking a timestamp?
-* What is the overhead of rdtsc instruction vs rdtscp instruction?
-* What is the maximum usable resolution of rdtsc instruction vs rdtscp instruction across different cores?
-* Does rdtsc instruction return the same value on different cores on the same socket?
+* What is the overhead of **rdtsc** instruction vs **rdtscp** instruction?
+* What is the maximum usable resolution of **rdtsc** instruction vs **rdtscp** instruction across different cores?
+* Does **rdtsc** instruction return the same value on different cores on the same socket?
 * What is the expected difference or drift between cpu cores.
 
-### TL;DR Results : 
+# Results
 
-Target architecture is Intel Cascade Lake which has invariant and non-stop tsc (given by constant_tsc flag) and as a result has the rdtscp instruction which is partially serialised [rdtscp instruction - Felix Cloutier](https://www.felixcloutier.com/x86/rdtscp).  
+[Raw Results](https://github.com/pshoben/llexp/blob/main/results/pingpong_compare_210313.md)
 
-1. Recording system time via non-serialising rdtsc instruction has overhead of 25 cycles (which on target machine is x ns +/-0.5ns) 
-2. Recording system time via partially-serialising rdtscp instruction has overhead of 35 cycles (which on target machine is x ns +/-0.5ns) 
-3. Maximum usable resolution on a single core using non-serialising rdtsc (without additional cpuid or fence instructions) is 25 cycles (x ns) however this comes with imprecision in the scale of several 10s of cycles due to micro-optimisations made by the cpu, including instruction reordering.
-3. Maximum usable resolution across cores using partially-serialising rdtscp instruction is is 45 ns - this is the observed minimum write-to-read latency. 
-4. On this machine, rdtsc does not return the same value when read from different cores: **rdtsc** readings on CPU1 and CPU2 are out of sync by 110ns - as indicated by negative value for min difference: the read time is observed to occur 110 ns *before* the write time on the other core. 
-6. **rdtscp** readings (without any additional serialisation added) on CPU1 and CPU2 are sychronised to a precision finer then 1ns - as indicated by comparing the min difference values of 46/47 , 44/43 etc.
+
+### Q. What is the overhead of taking a timestamp?
+From 25-35 cycles (which on this machine corresponds to 10-17 ns)
+
+### rdtsc overhead (single core)
+```
+bench_simple_rdtsc
+| option rdtsc | cpu 8 | count 1000000000 | avg 21.685 (cyc) = 9.05679 (ns)  | mad 1.38519 (cyc) = 0.578527 (ns)
+| option rdtsc | cpu 4 | count 1000000000 | avg 21.6896 (cyc) = 9.05872 (ns)  | mad 1.37482 (cyc) = 0.574196 (ns)
+| option rdtsc | cpu 1 | count 1000000000 | avg 21.692 (cyc) = 9.05972 (ns)  | mad 1.37976 (cyc) = 0.57626 (ns)
+| option rdtsc | cpu 5 | count 1000000000 | avg 21.6949 (cyc) = 9.06089 (ns)  | mad 1.39269 (cyc) = 0.581659 (ns)
+| option rdtsc | cpu 2 | count 1000000000 | avg 21.6985 (cyc) = 9.06243 (ns)  | mad 1.38054 (cyc) = 0.576584 (ns)
+| option rdtsc | cpu 6 | count 1000000000 | avg 21.6992 (cyc) = 9.06271 (ns)  | mad 1.39476 (cyc) = 0.582522 (ns)
+| option rdtsc | cpu 3 | count 1000000000 | avg 21.7029 (cyc) = 9.06427 (ns)  | mad 1.38828 (cyc) = 0.579816 (ns)
+| option rdtsc | cpu 7 | count 1000000000 | avg 21.7247 (cyc) = 9.07335 (ns)  | mad 1.41214 (cyc) = 0.589783 (ns)
+```
+
+### rdtscp overhead (single core)
+```
+bench_simple_rdtscp
+| option rdtscp | cpu 6 | count 1000000000 | avg 35.6601 (cyc) = 14.8935 (ns)  | mad 1.27238 (cyc) = 0.53141 (ns)
+| option rdtscp | cpu 5 | count 1000000000 | avg 35.6602 (cyc) = 14.8935 (ns)  | mad 1.27237 (cyc) = 0.531409 (ns)
+| option rdtscp | cpu 7 | count 1000000000 | avg 35.6609 (cyc) = 14.8938 (ns)  | mad 1.27313 (cyc) = 0.531724 (ns)
+| option rdtscp | cpu 8 | count 1000000000 | avg 35.6613 (cyc) = 14.894 (ns)  | mad 1.27363 (cyc) = 0.531932 (ns)
+| option rdtscp | cpu 3 | count 1000000000 | avg 36.0613 (cyc) = 15.0611 (ns)  | mad 0.687646 (cyc) = 0.287197 (ns)
+| option rdtscp | cpu 2 | count 1000000000 | avg 36.0628 (cyc) = 15.0617 (ns)  | mad 0.683115 (cyc) = 0.285304 (ns)
+| option rdtscp | cpu 4 | count 1000000000 | avg 36.0661 (cyc) = 15.0631 (ns)  | mad 0.675183 (cyc) = 0.281991 (ns)
+| option rdtscp | cpu 1 | count 1000000000 | avg 36.0675 (cyc) = 15.0636 (ns)  | mad 0.669144 (cyc) = 0.279469 (ns)
+```
+
+### Q. What is the overhead of **rdtsc**  instruction vs **rdtscp** instruction?
+A. Recording system time via non-serialising **rdtsc** instruction has overhead of 22 cycles (which on target machine is 9 ns +/-0.5ns)
+
+Recording system time via the partially-serialising **rdtscp** instruction has overhead of 36 cycles (which on target machine is 15 ns +/-0.5ns) 
+
+
+
+### Q. What is the maximum usable resolution of **rdtsc** instruction vs **rdtscp** instruction across different cores?
+
+A. Maximum usable resolution on a single core using non-serialising **rdtsc**  (without additional cpuid or fence instructions) is 22 cycles (x ns) however this comes with imprecision on the scale of several x10s of cycles due to micro-optimisations made by the cpu, including instruction reordering.
+
+.. Maximum usable resolution across cores using partially-serialising **rdtscp** instruction is is 45 ns - this is the observed minimum write-to-read latency. 
+
+### Q. Does **rdtsc** instruction return the same value on different cores on the same socket?
+A. On this machine, **rdtsc** does not return the same value when read from different cores.
+
+while **rdtscp** *does* return the same value when read from different cores (to an recorded accuracy of <1ns)
+
+### Q. What is the expected difference or drift between cpu cores.
+
+A. On this machine, **rdtsc** readings on CPU1 and CPU2 are out of sync by 110ns - as indicated by negative value for min difference: the read time is observed to occur 110 ns *before* the write time on the other core. 
+
+**rdtscp** readings (without any additional serialisation added) on CPU1 and CPU2 are sychronised to a precision finer then 1ns - as indicated by comparing the min difference values of 46/47 , 44/43 etc.
+
+
+
+
+
+# Benchmark Results
+
+<table align=center>
+  <tr>
+    <td >Using rdtsc instruction (without additional serialization) </td>
+  </tr>
+
+  <tr>
+    <td><img src="https://github.com/pshoben/llexp/blob/main/results/pingpong_compare_210313_avb_rdtsc_cpu_Pingpong-firehose.png"  alt="rdtscp write-to-read latency microbenchmark"> 
+  </td>
+  </tr>
+
+  <tr>
+    <td >Using rdtscp instruction (without additional serialization) </td>
+  </tr>
+
+  <tr>
+    <td><img src="https://github.com/pshoben/llexp/blob/main/results/pingpong_compare_210313_avb_rdtscp_cpu_Pingpong-firehose.png"  alt="rdtsc Write-to_read latency microbenchmark"> 
+  </td>
+  </tr>
+</table>
 
 ## A couple of interesting results:
 
-###  1. When using rdtscp (without additional serialising instructions) the minimum Write-to-Read latency achieved is 43ns (or x cycles). 
+###  1. When using **rdtscp** (without additional serialising instructions) the minimum Write-to-Read latency achieved is 43ns (or x cycles). 
 
 This is much greater than the [quoted](https://en.wikichip.org/wiki/intel/microarchitectures/cascade_lake) L3 cache latency of 50-70 cycles (approx. 16-23 ns)
 
@@ -35,21 +108,22 @@ Write-back policy
 
 **Why might this be the case?** Perhaps the overhead of write unconstrained overwriting of the output location after every clock instruction (every 25-35 cycles) is undermining the snoop protocol. A different workload will likely reveal different behaviour.
 
-### 2. The expected impact of false sharing (due to the two input/output locations sharing the same cache line) is not apparent in the firehose benchmark. 
+## False Sharing
 
-Blocksizes of 16 through to 52 have the same latency as block size > 64. Possibly the unrestrained overwriting of the output location as as possible is introducing a constraint that hides the effect of false sharing in this benchmark.
+### 2. The impact of false sharing (due to the two input/output locations sharing the same cache line) is visible, and is more apparent (or perhaps simply less hidden by other factors) with rdtscp :
 
-### 3. There is a noticable jump in Write-to-Read Latency (1700ns mean+mad) at block size of 56 and 60. 
+* Using **rdtsc** : mean write-to-read latency is 80-90 ns at block sizes lower than 64 bytes, and 70-75ns at block sizes 64 bytes and higher. (a 16% improvement)
+* Using **rdtscp** : mean write-to-read latency is 130-140ns at block sizes lower than 64 bytes, and 85-90ns at block sizes 64 bytes and higher. (a 35% improvement)
 
-This is likely caused by the output location straddling two separate cache lines and therefore inflicting additional pressure on the snoop protocol.
+## Cacheline mis-alignment
+ 
+Blocksizes of 16 through to 52 show roughly similar (even if higher by 20-55%) latency as block sizes 64 - 76. 
 
-
-
-
-
-
+However there is a catastrophic increase in Write-to-Read Latency (to mean 1600ns +/- 520ns) at block sizes of 56 and 60. 
+This is likely caused by the output location straddling two separate cache lines and therefore doubling the number of cacheline transfers, while also inflicting additional congestion pressure on the snoop protocol. Interestingly the impact of the cache misalignment appears in only one of the two directions of data transfer under test.
 
 # Benchmark Description
+
 ## name : #PingPong-Firehose# 
 
 * On each CPU, a busy loop runs, performing the following operations 
@@ -79,6 +153,9 @@ This is likely caused by the output location straddling two separate cache lines
 ### Variable B : Block size in bytes
 
 Block size is incremented from the 16 bytes (the size of the timestamp) by increments of 4. This is to examine the impact to Write-to-Read Latency on false sharing between the two input/output locations. 
+
+Target architecture is Intel Cascade Lake which has invariant and non-stop tsc (given by constant_tsc flag) and as a result has the rdtscp instruction which is partially serialised [rdtscp instruction - Felix Cloutier](https://www.felixcloutier.com/x86/rdtscp).  
+
 
 
 
