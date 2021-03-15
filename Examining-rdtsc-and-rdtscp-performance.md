@@ -12,7 +12,7 @@
 
 
 ### Q. What is the overhead of taking a timestamp?
-From 25-35 cycles (which on this machine corresponds to 10-17 ns)
+From 25-35 cycles (which on this machine corresponds to 9-15 ns)
 
 ### rdtsc overhead (single core)
 ```
