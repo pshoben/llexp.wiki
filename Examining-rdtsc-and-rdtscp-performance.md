@@ -106,7 +106,39 @@ Write-back policy
 50-70 cycles latency
 ```
 
-**Why might this be the case?** Perhaps the overhead of write unconstrained overwriting of the output location after every clock instruction (every 25-35 cycles) is undermining the snoop protocol. A different workload will likely reveal different behaviour.
+**Why might this be the case?** Perhaps the overhead of write unconstrained overwriting of the output location after every clock instruction (every 25-35 cycles) is undermining the snoop protocol. What does this look like in terms of processor PMU counters ?
+
+### Intel Vtune Microarchitecture Analysis 
+
+The screen grabs show the Intel Vtune - Microarchitecture Summary for 3 of the runs (at block size 16 bytes / 60 bytes / 64 bytes  )
+
+<table align=center >
+  <tr>
+    <td ><strong>rdtscp - Block Size : 16 bytes (false sharing) </strong></td>
+    <td ><strong>rdtscp - Block Size : 60 bytes (load/store splitting)</strong></td>
+    <td ><strong>rdtscp - Block Size : 64 bytes (separate cache lines)</strong></td>
+  </tr>
+  <tr>
+    <td >Retiring 11.9% of instructions, at CPI Rate of 6.9</td>
+    <td >Retiring 11.6% of instructions, at CPI Rate of 7.1</td>
+    <td >Retiring 19% of instructions, at CPI Rate of 4.2</td>
+  </tr>
+  <tr>
+    <td >L1 Bound : 90% / L3 bound: 27% (Contested Accesses 26%) / Store Bound 0%<</td>
+    <td >L1 Bound : 57% / L3 bound: 54% (Contested Accesses 19%) / Store Bound 9%</td>
+    <td >L1 Bound : 28% / L3 bound: 67% (Contested Accesses 20%) / Store Bound 0%</td>
+  </tr>
+  <tr>
+    <td><img src="https://github.com/pshoben/llexp/blob/main/results/vtune/vtune_clocks_s1_micros.png"  alt="vtune rdtscp Block Size 1"> 
+  </td>
+    <td><img src="https://github.com/pshoben/llexp/blob/main/results/vtune/vtune_clocks_s12_micros.png"  alt="vtune rdtscp Block Size 60"> 
+  </td>
+    <td><img src="https://github.com/pshoben/llexp/blob/main/results/vtune/vtune_clocks_s13_micro.png"  alt="vtune rdtscp Block Size 64"> 
+  </td>
+  </tr>
+<table>
+
+
 
 ## False Sharing
 
@@ -116,11 +148,21 @@ Write-back policy
 * Using **rdtscp** : mean write-to-read latency is 130-140ns at block sizes lower than 64 bytes, and 85-90ns at block sizes 64 bytes and higher. (a 35% improvement)
 
 ## Cacheline mis-alignment
- 
+Cacheline mis-alignment, which is described as as Split Loads and Split Stores here : [hardware events - SkyLake](https://download.01.org/perfmon/index/skylake.html )
+ ```
+MEM_INST_RETIRED.SPLIT_LOADS	Counts retired load instructions that split across a cacheline boundary.
+MEM_INST_RETIRED.SPLIT_STORES	Counts retired store instructions that split across a cacheline boundary.
+MEM_INST_RETIRED.LOCK_LOADS_PS	Retired load instructions with locked access. (Precise Event)
+MEM_INST_RETIRED.SPLIT_LOADS_PS	Retired load instructions that split across a cacheline boundary. (Precise Event)
+MEM_INST_RETIRED.SPLIT_STORES_PS	Retired store instructions that split across a cacheline boundary. (Precise Event)
+```
+Under profiling, this behaviour is surfacing as a [Store Bound](https://software.intel.com/content/www/us/en/develop/documentation/vtune-help/top/reference/cpu-metrics-reference/store-bound.html) value of 9%, compared to 0% for the other block sizes.
+
 Blocksizes of 16 through to 52 show roughly similar (even if higher by 20-55%) latency as block sizes 64 - 76. 
 
 However there is a catastrophic increase in Write-to-Read Latency (to mean 1600ns +/- 520ns) at block sizes of 56 and 60. 
 This is likely caused by the output location straddling two separate cache lines and therefore doubling the number of cacheline transfers, while also inflicting additional congestion pressure on the snoop protocol. Interestingly the impact of the cache misalignment appears in only one of the two directions of data transfer under test.
+
 
 # Benchmark Description
 
