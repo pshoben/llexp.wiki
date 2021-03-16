@@ -108,7 +108,7 @@ Write-back policy
 
 **Why might this be the case?** Perhaps the overhead of write unconstrained overwriting of the output location after every clock instruction (every 25-35 cycles) is undermining the snoop protocol. What does this look like in terms of processor PMU counters ?
 
-### Intel Vtune Microarchitecture Analysis 
+# Intel Vtune Microarchitecture Analysis 
 
 The screen grabs show the Intel Vtune - Microarchitecture Summary for 3 of the runs (at block size 16 bytes / 60 bytes / 64 bytes  )
 
@@ -138,6 +138,62 @@ The screen grabs show the Intel Vtune - Microarchitecture Summary for 3 of the r
   </tr>
 <table>
 
+# pmu-tools analysis : toplev
+
+Running the toplev tool from the [pmu-tools](https://github.com/andikleen/pmu-tools) package for workload with block size 64 - shows that for 47% of instructions, CPU was stalled due to load accesses to L3 cache or contented with a sibling core (via **MEM_LOAD_RETIRED.L3_HIT** event)
+
+<table><tr>
+<td>MEM_LOAD_RETIRED.L3_HIT</td><td>Counts retired load instructions with at least one uop that hit in the L3 cache. <td>
+</tr></table>
+
+see [Intel Hardware Events](https://download.01.org/perfmon/index/skylake.html)
+
+## toplev results 
+```
+# toplev -l3 -C 1 nice -n -20 ../build/clocks/bench_pingpong_rdtscp -s 13
+Using level 3.
+
+# 4.19-full-perf on Intel(R) Xeon(R) Silver 4210R CPU @ 2.40GHz [clx/skylake]
+BE             Backend_Bound                               % Slots                   85.0
+BE/Mem         Backend_Bound.Memory_Bound                  % Slots                   52.9
+BE/Core        Backend_Bound.Core_Bound                    % Slots                   32.1
+BE/Mem         Backend_Bound.Memory_Bound.L3_Bound         % Stalls                  48.2  <==
+        This metric estimates how often the CPU was stalled due to
+        loads accesses to L3 cache or contended with a sibling Core...
+        Sampling events:  mem_load_retired.l3_hit:pp
+BE/Core        Backend_Bound.Core_Bound.Ports_Utilization  % Clocks                  32.6
+        This metric estimates fraction of cycles the CPU performance
+        was potentially limited due to Core computation issues (non
+        divider-related)...
+MUX                                                        %                          9.1
+        PerfMon Event Multiplexing accuracy indicator
+6 results not referenced:  53 81 82 83 84 87
+Run toplev --describe L3_Bound^ to get more information on bottleneck
+Add --nodes '!+L3_Bound*/4,+MUX' for breakdown.
+```
+Running the tool at level 1 (-l1 command line option) shows that in addition to 47% of instructions being Backend/Memory-Bound/L3-bound, but also recommends the steps needed to gain further insight : 
+```
+Add --nodes '!+L3_Bound*/4,+MUX' for breakdown.
+```
+
+So re-running the tool, with the additional recommended **--nodes** **'!+L3_Bound*/4,+MUX'** command line option supplied, gives :
+
+```
+# toplev -l3 --nodes '!+L3_Bound*/4,+MUX' -C 1 nice -n -20 ../build/clocks/bench_pingpong_rdtscp -s 13
+Using level 3.
+
+9 events not counted, 1 events not supported
+
+# 4.19-full-perf on Intel(R) Xeon(R) Silver 4210R CPU @ 2.40GHz [clx/skylake]
+BE/Mem         Backend_Bound.Memory_Bound.L3_Bound  % Stalls                  47.3
+        This metric estimates how often the CPU was stalled due to
+        loads accesses to L3 cache or contended with a sibling Core...
+        Sampling events:  mem_load_retired.l3_hit:pp
+
+MUX                                                 %                         50.0
+        PerfMon Event Multiplexing accuracy indicator
+2 nodes had zero counts: Contested_Accesses Data_Sharing
+```
 
 
 ## False Sharing
