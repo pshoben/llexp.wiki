@@ -64,6 +64,17 @@ Test runs achieved queue latency on std::queue synced by std::mutex approaching 
 ### Q. Can max throughput be increased while achieving target latency by adding more readers and writers?
 A. Not tested in this benchmark.
 
+# Histograms
+The histograms below compare baseline of mutex+dr (std::mutex / std::queue with drain) vs boost::lockfree:
+
+<table align=center>
+  <tr>
+    <td >Input rate : 100K msg/sec </td>
+  </tr>
+  <tr>
+    <td><img src="https://github.com/pshoben/llexp/blob/main/results/histograms_compare_210313.png"  alt="queue latency histogram 100K msg/sec"></td>
+   </tr> 
+</table>
 
 
 
