@@ -16,6 +16,13 @@
 * When is a spinlock faster than lockfree queue ?
 * How fast is a simple std::queue synchronised using std::mutex implementation ?
 
-
-
 [Benchmarking Low Latency Queues](https://github.com/pshoben/llexp/wiki/Benchmarking-Low-Latency-Queues)
+
+
+## Benchmarking boost::lockfree::queue vs boost::lockfree::spsc_queue
+
+* What is the latency / throughput profile for boost::lockfree with 2 writers and 1 reader ?
+* What is the latency / throughput profile for 2x boost::spsc_queue and 1 reader consuming both?
+* How do the two implementations compare ?
+
+[Benchmarking lockfree::queue vs lockfree::spsc_queue]()
