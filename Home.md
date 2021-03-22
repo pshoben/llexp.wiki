@@ -25,4 +25,4 @@
 * What is the latency / throughput profile for 2x boost::spsc_queue and 1 reader consuming both?
 * How do the two implementations compare ?
 
-[Benchmarking lockfree::queue vs lockfree::spsc_queue]()
+[Benchmarking lockfree::queue vs lockfree::spsc_queue](https://github.com/pshoben/llexp/wiki/Benchmarking-lockfree::queue-vs-lockfree::spsc_queue)
