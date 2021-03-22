@@ -1,7 +1,7 @@
 # Benchmarking boost::lockfree::queue vs boost::lockfree::spsc_queue
 
 Boost Version : 1.66 ​[boost::lockfree](https://www.boost.org/doc/libs/1_66_0/doc/html/lockfree.html)
-Target Architecture : [target architecture](../results/target_architecture.md)  - Centos8/[Cascade Lake](https://en.wikichip.org/wiki/intel/xeon_silver/4210r) 
+Target Architecture : [target architecture](https://github.com/pshoben/llexp/blob/8a0a2e91487ea8ca6baf86fe2991b6fc38ffe45b/results/target_architecture.md)  - Centos8/[Cascade Lake](https://en.wikichip.org/wiki/intel/xeon_silver/4210r) 
 
 In cases where global ordering of messages is not required, it is possible to configure 2 writers each feeding a separate **boost::spsc_queue** where the reader thread consumes both queues in a round robin fashion. This might provide a performance improvement over a multiple-writer/multiple-reader queue, and the purpose of this benchmark is to discover if and when that is the case.
 
